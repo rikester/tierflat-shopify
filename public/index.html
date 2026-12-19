@@ -51,6 +51,22 @@
             <div id="tiersList" class="list"></div>
           </div>
         </div>
+
+        <div class="card" style="margin-top:16px">
+          <h2>Flat-Rate Savings Calculator ($49/mo vs. Volume-Based Apps)</h2>
+          <div class="row-2">
+            <label>Competitor Volume-Tier Bill ($/mo)
+              <select id="compBill">
+                <option value="199">$199/mo (Mid-volume store)</option>
+                <option value="299" selected>$299/mo (High-volume retail + B2B)</option>
+                <option value="149">$149/mo (Starter volume tier)</option>
+              </select>
+            </label>
+            <label>Annual Savings with TierFlat ($49/mo)
+              <input id="savingsOut" type="text" readonly value="$3,000 / year saved (83.6%)" />
+            </label>
+          </div>
+        </div>
       </section>
 
       <section id="tab-simulator" class="panel">

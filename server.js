@@ -64,6 +64,34 @@ export function createServer({
         });
       }
 
+      // Shopify App Store Privacy Policy
+      if (req.method === "GET" && pathname === "/privacy") {
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+        return res.end(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TierFlat — Privacy Policy</title>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:48px auto;padding:0 20px;line-height:1.6;color:#0f172a}h1{margin-bottom:4px}.muted{color:#64748b;font-size:14px}</style>
+</head>
+<body>
+  <h1>TierFlat — Privacy Policy</h1>
+  <p class="muted">Effective Date: December 19, 2026</p>
+  <p>TierFlat ("the App") provides native Shopify Functions B2B wholesale pricing tiers, minimum order quantity (MOQ) rules, and Net-15/Net-30 invoicing for Shopify merchants.</p>
+  <h2>Data We Process</h2>
+  <ul>
+    <li><strong>Store Configuration:</strong> Customer-tag discount tiers, SKU MOQ rules, and merchant-created Net-15/Net-30 invoice records.</li>
+    <li><strong>Cart Evaluation:</strong> Wholesale discount and MOQ rules execute natively inside Shopify Functions on Shopify's infrastructure without transmitting retail shopper PII to external trackers.</li>
+  </ul>
+  <h2>Data Sharing &amp; Retention</h2>
+  <p>TierFlat does not sell, rent, or share merchant or customer data with third-party advertisers. Merchants may delete tiers or request data removal at any time.</p>
+  <h2>Contact</h2>
+  <p>Support &amp; privacy inquiries: <a href="mailto:tshirtden.shop@gmail.com">tshirtden.shop@gmail.com</a></p>
+</body>
+</html>`);
+      }
+
       // Tiers CRUD
       if (req.method === "GET" && pathname === "/api/tiers") {
         return sendJson(res, 200, { tiers: store.read().tiers });

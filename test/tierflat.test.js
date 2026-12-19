@@ -175,6 +175,11 @@ test("HTTP server endpoints (/api/health, /api/tiers, /api/simulate, /api/invoic
     assert.equal(htmlRes.status, 200);
     const html = await htmlRes.text();
     assert.match(html, /Cafe Co/);
+
+    const privRes = await fetch(`${baseUrl}/privacy`);
+    assert.equal(privRes.status, 200);
+    const privHtml = await privRes.text();
+    assert.match(privHtml, /Privacy Policy/);
   } finally {
     await new Promise((resolve) => srv.close(resolve));
     fs.rmSync(tmpDir, { recursive: true, force: true });

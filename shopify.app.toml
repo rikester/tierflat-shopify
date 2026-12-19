@@ -2,7 +2,7 @@
 # Replace client_id and application_url after running `shopify app config link`
 name = "tierflat-b2b-wholesale"
 client_id = "YOUR_SHOPIFY_CLIENT_ID"
-application_url = "https://tierflat.onrender.com"
+application_url = "https://tierflat-shopify.onrender.com"
 embedded = true
 
 [access_scopes]
@@ -10,8 +10,8 @@ scopes = "read_customers,read_products,write_discounts,write_draft_orders,read_o
 
 [auth]
 redirect_urls = [
-  "https://tierflat.onrender.com/auth/callback",
-  "https://tierflat.onrender.com/auth/shopify/callback"
+  "https://tierflat-shopify.onrender.com/auth/callback",
+  "https://tierflat-shopify.onrender.com/auth/shopify/callback"
 ]
 
 [webhooks]

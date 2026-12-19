@@ -159,6 +159,16 @@ $("invoiceForm").addEventListener("submit", async (e) => {
   await refreshHealth();
 });
 
+function updateSavingsCalc() {
+  const comp = Number($("compBill").value || 299);
+  const annualSaved = Math.max(0, (comp - 49) * 12);
+  const pct = comp > 0 ? (((comp - 49) / comp) * 100).toFixed(1) : "0.0";
+  $("savingsOut").value = `$${annualSaved.toLocaleString("en-US")} / year saved (${pct}%)`;
+}
+
+$("compBill").addEventListener("change", updateSavingsCalc);
+updateSavingsCalc();
+
 refreshHealth();
 refreshTiers();
 refreshInvoices();
