@@ -1,0 +1,14 @@
+{
+  "name": "e3-tierflat-shopify",
+  "version": "1.0.0",
+  "description": "TierFlat — Flat-Rate Native Shopify B2B Wholesale & Net-Terms App ($49/mo Growth, $99/mo Pro)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TierFlat — Flat-Rate Native Shopify B2B Wholesale</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>TierFlat <span class="badge">$49/mo Flat Rate</span></h1>
+        <p class="sub">Native Shopify Functions B2B Wholesale &amp; Net-Terms — Zero Theme Edits, Zero Variant Bloat</p>
+      </div>
+      <div class="health-pill" id="healthPill">Checking...</div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="tiers">1. Pricing Tiers &amp; MOQ</button>
+      <button class="tab" data-tab="simulator">2. Live Function Simulator</button>
+      <button class="tab" data-tab="invoices">3. Net-15 / Net-30 Invoices</button>
+    </nav>
+
+    <main>
+      <section id="tab-tiers" class="panel active">
+        <div class="grid-two">
+          <div class="card">
+            <h2>Add Wholesale Tier</h2>
+            <form id="tierForm">
+              <label>Tier Name <input id="tierName" required placeholder="Platinum Distributor" /></label>
+              <label>Customer Tag <input id="tierTag" required placeholder="wholesale-platinum" /></label>
+              <div class="row-2">
+                <label>Discount Type
+                  <select id="tierType">
+                    <option value="percentage">% Off Retail</option>
+                    <option value="fixed_unit_price">Fixed Unit Price ($)</option>
+                  </select>
+                </label>
+                <label>Value <input id="tierValue" type="number" step="0.01" value="25" required /></label>
+              </div>
+              <div class="row-2">
+                <label>Per-SKU MOQ <input id="tierMoq" type="number" min="0" value="6" /></label>
+                <label>Min Order Subtotal ($) <input id="tierMinSub" type="number" min="0" step="1" value="250" /></label>
+              </div>
+              <button type="submit" class="btn-primary">Create Tier</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Configured Customer-Tag Tiers</h2>
+            <div id="tiersList" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-simulator" class="panel">
+        <div class="grid-two">
+          <div class="card">
+            <h2>Simulate Shopify Cart</h2>
+            <label>Buyer Customer Tag (leave blank for Retail)
+              <input id="simTag" value="wholesale-silver" placeholder="wholesale-silver" />
+            </label>
+            <div class="row-3">
+              <label>SKU <input id="simSku" value="ROAST-12OZ" /></label>
+              <label>Qty <input id="simQty" type="number" min="1" value="10" /></label>
+              <label>Retail Price ($) <input id="simPrice" type="number" step="0.01" value="30" /></label>
+            </div>
+            <button id="runSimBtn" class="btn-primary" type="button">Run Shopify Functions</button>
+          </div>
+
+          <div class="card">
+            <h2>Function Output (Discount + MOQ Validation)</h2>
+            <pre id="simOutput" class="code-box">Click "Run Shopify Functions" to test.</pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-invoices" class="panel">
+        <div class="grid-two">
+          <div class="card">
+            <h2>Issue Net-15 / Net-30 Invoice</h2>
+            <form id="invoiceForm">
+              <div class="row-2">
+                <label>Company Name <input id="invCompany" required placeholder="Northstar Retail" /></label>
+                <label>Buyer Contact <input id="invBuyer" required placeholder="Jordan Vance" /></label>
+              </div>
+              <div class="row-2">
+                <label>Buyer Email <input id="invEmail" type="email" placeholder="ap@northstar.example" /></label>
+                <label>VAT / Tax ID <input id="invVat" placeholder="US-94-3829104" /></label>
+              </div>
+              <div class="row-2">
+                <label>Terms
+                  <select id="invTerms">
+                    <option value="net_30">Net 30</option>
+                    <option value="net_15">Net 15</option>
+                  </select>
+                </label>
+                <label>Tax / VAT (%) <input id="invTax" type="number" min="0" max="50" step="0.1" value="0" /></label>
+              </div>
+              <div class="row-3">
+                <label>SKU <input id="invSku" value="ROAST-12OZ" required /></label>
+                <label>Qty <input id="invQty" type="number" min="1" value="24" required /></label>
+                <label>Unit Price ($) <input id="invPrice" type="number" step="0.01" value="11.20" required /></label>
+              </div>
+              <button type="submit" class="btn-primary">Create Net-Terms Invoice</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Wholesale Invoices</h2>
+            <div id="invoicesList" class="list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

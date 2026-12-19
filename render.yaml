@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: tierflat-shopify
+    runtime: node
+    plan: free
+    buildCommand: "npm test"
+    startCommand: "npm start"
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MERCHANT_NAME
+        value: "TierFlat Wholesale Demo"
+      - key: SHOPIFY_API_KEY
+        sync: false
+      - key: SHOPIFY_API_SECRET
+        sync: false
