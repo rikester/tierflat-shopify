@@ -1,9 +1,10 @@
-# Shopify App configuration for TierFlat
-# Replace client_id after creating the app in Shopify Partners / running `shopify app config link`
+# Shopify App configuration for TierFlat B2B Wholesale
 name = "TierFlat B2B Wholesale"
-client_id = "YOUR_SHOPIFY_CLIENT_ID"
+client_id = "f8dc2194412a60bd80e1565814cf5273"
 application_url = "https://tierflat-shopify.onrender.com"
 embedded = true
+
+[build]
 
 [access_scopes]
 scopes = "read_customers,read_products,write_discounts,write_draft_orders,read_orders"
@@ -16,7 +17,7 @@ redirect_urls = [
 ]
 
 [webhooks]
-api_version = "2026-01"
+api_version = "2026-10"
 
 [[webhooks.subscriptions]]
 compliance_topics = [
