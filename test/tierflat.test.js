@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -51,6 +52,27 @@ function makeCart({ tags = [], lines = [], subtotal = 0 }) {
       })),
     },
   };
+}
+
+function b64url(obj) {
+  return Buffer.from(JSON.stringify(obj), "utf8")
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+function makeSessionJwt(payload, secret) {
+  const header = b64url({ alg: "HS256", typ: "JWT" });
+  const body = b64url(payload);
+  const sig = crypto
+    .createHmac("sha256", secret)
+    .update(`${header}.${body}`)
+    .digest("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+  return `${header}.${body}.${sig}`;
 }
 
 test("Discount function leaves retail shoppers untouched", () => {
@@ -180,6 +202,122 @@ test("HTTP server endpoints (/api/health, /api/tiers, /api/simulate, /api/invoic
     assert.equal(privRes.status, 200);
     const privHtml = await privRes.text();
     assert.match(privHtml, /Privacy Policy/);
+  } finally {
+    await new Promise((resolve) => srv.close(resolve));
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("Shopify compliance: CSP frame-ancestors, App Bridge injection, HMAC webhooks, JWT & OAuth", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tierflat-shopify-"));
+  const dataFile = path.join(tmpDir, "store.json");
+  const apiKey = "test_client_id_123";
+  const apiSecret = "shpss_test_secret_456";
+
+  const mockOauthFetch = async () => ({
+    ok: true,
+    json: async () => ({ access_token: "shpat_test_token", scope: "read_products" }),
+  });
+
+  const srv = createServer({
+    dataFile,
+    merchantName: "Test Merchant",
+    shopifyApiKey: apiKey,
+    shopifyApiSecret: apiSecret,
+    oauthFetch: mockOauthFetch,
+  });
+
+  await new Promise((resolve) => srv.listen(0, "127.0.0.1", resolve));
+  const addr = srv.address();
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+  try {
+    // 1. Dynamic CSP frame-ancestors + App Bridge CDN meta/script injection
+    const rootRes = await fetch(`${baseUrl}/?shop=demo-store.myshopify.com`);
+    assert.equal(rootRes.status, 200);
+    assert.equal(
+      rootRes.headers.get("content-security-policy"),
+      "frame-ancestors https://demo-store.myshopify.com https://admin.shopify.com;"
+    );
+    const rootHtml = await rootRes.text();
+    assert.match(rootHtml, /<meta name="shopify-api-key" content="test_client_id_123" \/>/);
+    assert.match(rootHtml, /https:\/\/cdn\.shopify\.com\/shopifycloud\/app-bridge\.js/);
+
+    // 2. Webhook with invalid/missing HMAC MUST return 401
+    const badWh = await fetch(`${baseUrl}/webhooks`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Shopify-Topic": "customers/redact",
+        "X-Shopify-Hmac-Sha256": "invalid_sig",
+      },
+      body: JSON.stringify({ shop_domain: "demo-store.myshopify.com" }),
+    });
+    assert.equal(badWh.status, 401);
+
+    // 3. Valid HMAC GDPR compliance webhook (customers/redact) returns 200 & redacts matching invoice email
+    const redactBody = JSON.stringify({
+      shop_domain: "demo-store.myshopify.com",
+      customer: { email: "purchasing@northstarretail.example" },
+    });
+    const validHmac = crypto.createHmac("sha256", apiSecret).update(redactBody).digest("base64");
+    const goodWh = await fetch(`${baseUrl}/webhooks`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Shopify-Topic": "customers/redact",
+        "X-Shopify-Shop-Domain": "demo-store.myshopify.com",
+        "X-Shopify-Webhook-Id": "wh-1001",
+        "X-Shopify-Hmac-Sha256": validHmac,
+      },
+      body: redactBody,
+    });
+    assert.equal(goodWh.status, 200);
+    const goodWhJson = await goodWh.json();
+    assert.equal(goodWhJson.ok, true);
+    assert.equal(goodWhJson.redactedCount, 1);
+
+    // 4. Duplicate webhook ID is deduplicated cleanly
+    const dupWh = await fetch(`${baseUrl}/webhooks`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Shopify-Topic": "customers/redact",
+        "X-Shopify-Webhook-Id": "wh-1001",
+        "X-Shopify-Hmac-Sha256": validHmac,
+      },
+      body: redactBody,
+    });
+    assert.equal(dupWh.status, 200);
+    assert.equal((await dupWh.json()).deduplicated, true);
+
+    // 5. Session Token JWT verification (valid -> 200, forged -> 401)
+    const now = Math.floor(Date.now() / 1000);
+    const validJwt = makeSessionJwt(
+      { aud: apiKey, dest: "https://demo-store.myshopify.com", nbf: now - 10, exp: now + 300 },
+      apiSecret
+    );
+    const sessOk = await fetch(`${baseUrl}/api/session`, {
+      headers: { Authorization: `Bearer ${validJwt}` },
+    });
+    assert.equal(sessOk.status, 200);
+    const sessData = await sessOk.json();
+    assert.equal(sessData.authenticated, true);
+    assert.equal(sessData.shop, "demo-store.myshopify.com");
+
+    const sessBad = await fetch(`${baseUrl}/api/session`, {
+      headers: { Authorization: "Bearer invalid.jwt.token" },
+    });
+    assert.equal(sessBad.status, 401);
+
+    // 6. OAuth callback HMAC verification + token exchange + immediate redirect to app UI
+    const queryBase = "code=authcode99&host=YWRtaW4uc2hvcGlmeS5jb20&shop=demo-store.myshopify.com&timestamp=1700000000";
+    const queryHmac = crypto.createHmac("sha256", apiSecret).update(queryBase).digest("hex");
+    const cbRes = await fetch(`${baseUrl}/auth/callback?${queryBase}&hmac=${queryHmac}`, {
+      redirect: "manual",
+    });
+    assert.equal(cbRes.status, 302);
+    assert.match(cbRes.headers.get("location"), /shop=demo-store\.myshopify\.com/);
   } finally {
     await new Promise((resolve) => srv.close(resolve));
     fs.rmSync(tmpDir, { recursive: true, force: true });

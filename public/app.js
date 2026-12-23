@@ -1,5 +1,18 @@
 const $ = (id) => document.getElementById(id);
 
+async function apiFetch(url, options = {}) {
+  const headers = new Headers(options.headers || {});
+  if (window.shopify && typeof window.shopify.idToken === "function") {
+    try {
+      const token = await window.shopify.idToken();
+      if (token) headers.set("Authorization", `Bearer ${token}`);
+    } catch {
+      // Standalone or non-embedded preview mode
+    }
+  }
+  return fetch(url, { ...options, headers });
+}
+
 document.querySelectorAll(".tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
@@ -10,7 +23,7 @@ document.querySelectorAll(".tab").forEach((btn) => {
 });
 
 async function refreshHealth() {
-  const res = await fetch("/api/health");
+  const res = await apiFetch("/api/health");
   const data = await res.json();
   $("healthPill").textContent = data.ok
     ? `Online • ${data.tiersCount} Tiers • ${data.invoicesCount} Invoices`
@@ -18,7 +31,7 @@ async function refreshHealth() {
 }
 
 async function refreshTiers() {
-  const res = await fetch("/api/tiers");
+  const res = await apiFetch("/api/tiers");
   const { tiers } = await res.json();
   const root = $("tiersList");
   root.replaceChildren();
@@ -40,7 +53,7 @@ async function refreshTiers() {
     del.className = "btn-sm danger";
     del.textContent = "Delete";
     del.addEventListener("click", async () => {
-      await fetch(`/api/tiers/${encodeURIComponent(t.id)}`, { method: "DELETE" });
+      await apiFetch(`/api/tiers/${encodeURIComponent(t.id)}`, { method: "DELETE" });
       await refreshTiers();
       await refreshHealth();
     });
@@ -51,7 +64,7 @@ async function refreshTiers() {
 }
 
 async function refreshInvoices() {
-  const res = await fetch("/api/invoices");
+  const res = await apiFetch("/api/invoices");
   const { invoices } = await res.json();
   const root = $("invoicesList");
   root.replaceChildren();
@@ -81,7 +94,7 @@ async function refreshInvoices() {
     toggle.className = "btn-sm";
     toggle.textContent = inv.status === "paid" ? "Mark Issued" : "Mark Paid";
     toggle.addEventListener("click", async () => {
-      await fetch(`/api/invoices/${encodeURIComponent(inv.id)}`, {
+      await apiFetch(`/api/invoices/${encodeURIComponent(inv.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: inv.status === "paid" ? "issued" : "paid" }),
@@ -97,7 +110,7 @@ async function refreshInvoices() {
 
 $("tierForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  await fetch("/api/tiers", {
+  await apiFetch("/api/tiers", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -115,7 +128,7 @@ $("tierForm").addEventListener("submit", async (e) => {
 });
 
 $("runSimBtn").addEventListener("click", async () => {
-  const res = await fetch("/api/simulate", {
+  const res = await apiFetch("/api/simulate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -135,7 +148,7 @@ $("runSimBtn").addEventListener("click", async () => {
 
 $("invoiceForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  await fetch("/api/invoices", {
+  await apiFetch("/api/invoices", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -169,6 +182,8 @@ function updateSavingsCalc() {
 $("compBill").addEventListener("change", updateSavingsCalc);
 updateSavingsCalc();
 
+// Trigger App Bridge session handshake when running embedded inside Shopify Admin
+apiFetch("/api/session").catch(() => {});
 refreshHealth();
 refreshTiers();
 refreshInvoices();
