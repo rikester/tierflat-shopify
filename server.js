@@ -108,12 +108,13 @@ export function createServer({
     const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
     const pathname = url.pathname;
     const shopParam = normalizeShopDomain(url.searchParams.get("shop") || "");
+    const isReadMethod = req.method === "GET" || req.method === "HEAD";
 
     try {
       // Health check
-      if (req.method === "GET" && pathname === "/api/health") {
+      if (isReadMethod && pathname === "/api/health") {
         const state = store.read();
-        return sendJson(res, 200, {
+        const payload = JSON.stringify({
           ok: true,
           app: "tierflat",
           version: "1.0.0",
@@ -121,6 +122,8 @@ export function createServer({
           tiersCount: state.tiers.length,
           invoicesCount: state.invoices.length,
         });
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        return res.end(req.method === "HEAD" ? undefined : payload);
       }
 
       // Embedded session verification endpoint (App Bridge JWT)
@@ -320,11 +323,12 @@ export function createServer({
       }
 
       // Shopify App Store Privacy Policy
-      if (req.method === "GET" && pathname === "/privacy") {
+      if (isReadMethod && pathname === "/privacy") {
         res.writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
           "Content-Security-Policy": buildFrameAncestorsCsp(shopParam),
         });
+        if (req.method === "HEAD") return res.end();
         return res.end(`<!doctype html>
 <html lang="en">
 <head>
@@ -485,7 +489,7 @@ export function createServer({
       }
 
       // Embedded App Entry Point (/) — Shopify Managed Install + App Bridge + CSP frame-ancestors
-      if (req.method === "GET" && (pathname === "/" || pathname === "/index.html")) {
+      if (isReadMethod && (pathname === "/" || pathname === "/index.html")) {
         const idToken = url.searchParams.get("id_token") || "";
         if (idToken && shopifyApiKey && shopifyApiSecret) {
           const check = verifySessionToken(idToken, shopifyApiKey, shopifyApiSecret);
@@ -509,7 +513,7 @@ export function createServer({
           "Content-Type": "text/html; charset=utf-8",
           "Content-Security-Policy": buildFrameAncestorsCsp(shopParam),
         });
-        return res.end(finalHtml);
+        return res.end(req.method === "HEAD" ? undefined : finalHtml);
       }
 
       // Static files from public/

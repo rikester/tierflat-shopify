@@ -1,6 +1,6 @@
 # Shopify App configuration for TierFlat
 # Replace client_id after creating the app in Shopify Partners / running `shopify app config link`
-name = "tierflat-b2b-wholesale"
+name = "TierFlat B2B Wholesale"
 client_id = "YOUR_SHOPIFY_CLIENT_ID"
 application_url = "https://tierflat-shopify.onrender.com"
 embedded = true

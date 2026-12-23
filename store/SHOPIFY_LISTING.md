@@ -1,33 +1,35 @@
-# Shopify App Store Listing — TierFlat
+# Shopify App Store Listing — TierFlat B2B Wholesale
 
-## App Listing Details
-- **App Name:** `TierFlat — Flat-Rate B2B Wholesale & Net Terms`
-- **Tagline (<= 62 chars):** `Native B2B wholesale pricing & Net-30 terms at a flat $49/mo.`
-- **Primary Category:** `Orders and shipping` / `Store design` -> `Wholesale & B2B`
-- **Pricing Plans:**
-  - **Growth — $49/mo** (flat rate, unlimited retail & wholesale orders, customer-tag tiers, MOQ rules, Net-15/Net-30 PDF invoices)
-  - **Pro — $99/mo** (flat rate, multi-tier priority rules, SKU-specific price lists, VAT/tax-ID invoices, priority support)
+> Copy verified against Shopify App Store listing policies: App Name <= 30 chars, Subtitle <= 62 chars (no pricing/numbers), Introduction <= 100 chars, Details <= 500 chars, Key Benefits <= 80 chars each (no pricing or superlatives in copy or images; all pricing lives exclusively in Shopify's Pricing section).
 
-## Full Description
-**Stop paying a tax on your retail sales just to offer wholesale pricing.**
-Most Shopify wholesale apps charge $150–$300/mo based on your *total store order volume*, duplicate your product variants (breaking 3PL/POS inventory), and inject fragile Liquid code into your theme.
+## App Listing Copy
+- **App Name (22 / 30 chars):** `TierFlat B2B Wholesale`
+- **App Card Subtitle (59 / 62 chars):** `Native Shopify Functions B2B wholesale pricing & net terms.`
+- **App Introduction (94 / 100 chars):** `Offer customer-tag wholesale pricing, MOQ rules, and net-terms invoicing natively at checkout.`
+- **Primary Category:** `Orders and shipping` -> `Wholesale` (or `Store design` -> `B2B / Wholesale`)
+- **Privacy Policy URL:** `https://tierflat-shopify.onrender.com/privacy`
+- **Support Email:** `tshirtden.shop@gmail.com`
 
-**TierFlat** is built 100% on native **Shopify Functions**:
-1. **Flat $49/mo Pricing — Forever:** Never pay more because your retail store had a big month.
-2. **Zero Variant Bloat & Zero Theme Edits:** Discounts and MOQ rules run natively at cart/checkout via Shopify Functions—no ghost stock, no exposed wholesale prices, and clean 1-click uninstall.
-3. **Customer-Tag Tiered Pricing:** Assign `% off` or `fixed unit price` rules per customer tag (`wholesale-silver`, `wholesale-gold`, etc.) with priority resolution.
-4. **Native MOQ & Order Minimums:** Enforce per-SKU minimum quantities and wholesale cart subtotals at checkout without blocking retail shoppers.
-5. **Net-15 / Net-30 VAT Invoices:** Issue clean, print-ready B2B invoices with company name, VAT/Tax ID, and due-date tracking.
+## App Details (468 / 500 chars)
+TierFlat runs wholesale pricing tiers and minimum order rules natively on Shopify Functions—with zero theme code edits and zero duplicated product variants.
 
-## Key Benefits (Bullets)
-- Flat $49/mo (Growth) or $99/mo (Pro) — never tied to retail order volume
-- Zero theme code injection & zero duplicated variants
-- Customer-tag percentage or fixed-price wholesale tiers
-- Per-SKU MOQ & minimum wholesale order subtotal enforcement
-- Print-ready Net-15 / Net-30 VAT/tax-compliant invoices
+Assign percentage or fixed-price tiers by customer tag so wholesale buyers receive automatic discounts at checkout while retail shoppers remain unaffected. Enforce per-SKU minimum quantities and wholesale cart subtotals natively, and generate print-ready B2B invoices with company details, VAT/Tax IDs, and due-date tracking.
 
-## Submission Checklist
-1. Create or sign in to your **Shopify Partner** account (`https://partners.shopify.com`, $19 one-time App Store submission fee when ready to publish).
-2. Deploy this backend to Render (`https://dashboard.render.com`) using `render.yaml`.
-3. Run `shopify app config link` & `shopify app deploy` to connect `shopify.app.toml` to your Partner app.
-4. Paste the listing copy above into your Shopify Partner App Store submission and submit for review.
+## Key Benefits (<= 80 chars each)
+1. `Native Shopify Functions discounts with zero theme edits or variant duplication` (79 chars)
+2. `Customer-tag percentage and fixed-price wholesale tiers with priority matching` (78 chars)
+3. `Per-SKU minimum order quantities and wholesale cart subtotal enforcement` (72 chars)
+4. `Retail shoppers stay completely unaffected by wholesale discounts and MOQ rules` (79 chars)
+5. `Print-ready B2B invoices with company details, VAT/Tax ID, and payment tracking` (79 chars)
+
+## Shopify Pricing Plans (Configured ONLY in Shopify Managed Pricing / Pricing Section)
+- **Growth — $49/month** (7-day or 14-day free trial): Flat monthly rate independent of order volume. Customer-tag percentage & fixed-price tiers, per-SKU MOQ & minimum order subtotal rules, live function simulator, and Net-15/Net-30 printable invoices.
+- **Pro — $99/month** (7-day or 14-day free trial): Everything in Growth plus multi-tier priority resolution, SKU-specific price lists, VAT/Tax-ID invoice fields, and priority email support.
+
+## Visual Assets (All Compliant — Zero Pricing Callouts)
+- **App Icon (`1200x1200`):** `store/app-icon-1200x1200.png`
+- **Feature Image (`1600x900`):** `store/feature-image-1600x900.png`
+- **Desktop Screenshots (`1600x900`, actual app UI):**
+  1. `store/ui-1-pricing-tiers-1600x900.png` — Customer-tag wholesale pricing tiers & MOQ configuration
+  2. `store/ui-2-function-simulator-1600x900.png` — Live Shopify Functions discount & MOQ cart simulator
+  3. `store/ui-3-net-terms-invoices-1600x900.png` — Net-15 / Net-30 VAT-ready wholesale invoicing & status tracking

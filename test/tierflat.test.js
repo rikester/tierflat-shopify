@@ -232,7 +232,7 @@ test("Shopify compliance: CSP frame-ancestors, App Bridge injection, HMAC webhoo
   const baseUrl = `http://127.0.0.1:${addr.port}`;
 
   try {
-    // 1. Dynamic CSP frame-ancestors + App Bridge CDN meta/script injection
+    // 1. Dynamic CSP frame-ancestors + App Bridge CDN meta/script injection + HEAD support
     const rootRes = await fetch(`${baseUrl}/?shop=demo-store.myshopify.com`);
     assert.equal(rootRes.status, 200);
     assert.equal(
@@ -242,6 +242,10 @@ test("Shopify compliance: CSP frame-ancestors, App Bridge injection, HMAC webhoo
     const rootHtml = await rootRes.text();
     assert.match(rootHtml, /<meta name="shopify-api-key" content="test_client_id_123" \/>/);
     assert.match(rootHtml, /https:\/\/cdn\.shopify\.com\/shopifycloud\/app-bridge\.js/);
+
+    const noShopHead = await fetch(`${baseUrl}/`, { method: "HEAD" });
+    assert.equal(noShopHead.status, 200);
+    assert.equal(noShopHead.headers.get("content-security-policy"), "frame-ancestors 'none';");
 
     // 2. Webhook with invalid/missing HMAC MUST return 401
     const badWh = await fetch(`${baseUrl}/webhooks`, {

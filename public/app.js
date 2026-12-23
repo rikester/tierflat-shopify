@@ -172,18 +172,23 @@ $("invoiceForm").addEventListener("submit", async (e) => {
   await refreshHealth();
 });
 
-function updateSavingsCalc() {
-  const comp = Number($("compBill").value || 299);
-  const annualSaved = Math.max(0, (comp - 49) * 12);
-  const pct = comp > 0 ? (((comp - 49) / comp) * 100).toFixed(1) : "0.0";
-  $("savingsOut").value = `$${annualSaved.toLocaleString("en-US")} / year saved (${pct}%)`;
+const params = new URLSearchParams(window.location.search);
+const initialTab = params.get("tab");
+if (initialTab && $(`tab-${initialTab}`)) {
+  document.querySelectorAll(".tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === initialTab);
+  });
+  document.querySelectorAll(".panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `tab-${initialTab}`);
+  });
 }
-
-$("compBill").addEventListener("change", updateSavingsCalc);
-updateSavingsCalc();
 
 // Trigger App Bridge session handshake when running embedded inside Shopify Admin
 apiFetch("/api/session").catch(() => {});
 refreshHealth();
 refreshTiers();
 refreshInvoices();
+
+if (params.get("autorun") === "1") {
+  $("runSimBtn").click();
+}

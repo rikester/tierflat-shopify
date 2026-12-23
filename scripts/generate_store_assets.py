@@ -24,36 +24,81 @@ def make_icon() -> Image.Image:
     return img
 
 
-def make_screenshot() -> Image.Image:
+def make_feature_image() -> Image.Image:
+    """Shopify-compliant 1600x900 feature graphic (zero pricing/superlative claims)."""
     w, h = 1600, 900
     img = Image.new("RGB", (w, h), (15, 23, 42))
     draw = ImageDraw.Draw(img)
     try:
-        font_xl = ImageFont.truetype("segoeui.ttf", 54)
+        font_xl = ImageFont.truetype("segoeui.ttf", 58)
         font_lg = ImageFont.truetype("segoeui.ttf", 32)
-        font_md = ImageFont.truetype("segoeui.ttf", 22)
+        font_md = ImageFont.truetype("segoeui.ttf", 23)
     except OSError:
         font_xl = font_lg = font_md = ImageFont.load_default()
 
-    draw.text((80, 80), "TierFlat — Flat-Rate Native Shopify B2B", fill=(248, 250, 252), font=font_xl)
-    draw.text((80, 156), "$49/mo Growth  |  $99/mo Pro  •  Zero Theme Edits  •  Zero Variant Bloat", fill=(16, 185, 129), font=font_lg)
+    # Subtle top accent bar
+    draw.rectangle([0, 0, w, 10], fill=(16, 185, 129))
+
+    draw.text((80, 84), "TierFlat B2B Wholesale", fill=(248, 250, 252), font=font_xl)
+    draw.text(
+        (80, 166),
+        "Native Shopify Functions  •  Zero Theme Edits  •  Zero Variant Duplication",
+        fill=(16, 185, 129),
+        font=font_lg,
+    )
 
     cards = [
-        ("1. Customer-Tag Tiers", "Silver (20% off, MOQ 6)\nGold (30% off, MOQ 12)\nRetail shoppers untouched"),
-        ("2. Native Shopify Functions", "Discount + MOQ validation\nZero Liquid injection\nClean 1-click uninstall"),
-        ("3. Net-15 / Net-30 Invoices", "VAT/Tax-ID ready PDFs\nDue-date status tracking\nFlat rate at any order volume"),
+        (
+            "1. Customer-Tag Tiers",
+            "Assign percentage or fixed-unit\nwholesale pricing by customer tag.\nRetail shoppers stay unaffected.",
+        ),
+        (
+            "2. Native MOQ Rules",
+            "Enforce per-SKU quantities and\nminimum wholesale cart subtotals\nnatively at Shopify checkout.",
+        ),
+        (
+            "3. Net-15 / Net-30 Invoices",
+            "Create print-ready B2B invoices\nwith company details, VAT/Tax ID,\nand due-date payment tracking.",
+        ),
     ]
     cx = 80
     for title, body in cards:
-        draw.rounded_rectangle([cx, 250, cx + 455, 530], radius=18, fill=(30, 41, 59), outline=(51, 65, 85), width=2)
-        draw.text((cx + 28, 280), title, fill=(16, 185, 129), font=font_lg)
-        draw.text((cx + 28, 345), body, fill=(226, 232, 240), font=font_md)
+        draw.rounded_rectangle(
+            [cx, 268, cx + 455, 560],
+            radius=18,
+            fill=(30, 41, 59),
+            outline=(51, 65, 85),
+            width=2,
+        )
+        draw.text((cx + 28, 300), title, fill=(16, 185, 129), font=font_lg)
+        draw.text((cx + 28, 368), body, fill=(226, 232, 240), font=font_md)
         cx += 490
 
-    draw.rounded_rectangle([80, 580, 1520, 810], radius=18, fill=(30, 41, 59), outline=(16, 185, 129), width=2)
-    draw.text((115, 615), "Stop Paying a Tax on Your Retail Orders", fill=(248, 250, 252), font=font_lg)
-    draw.text((115, 675), "Volume-based wholesale apps charge $199-$299/mo as your retail store grows.", fill=(148, 163, 184), font=font_md)
-    draw.text((115, 720), "TierFlat stays $49/mo flat — saving merchants $1,800 to $3,000+ per year.", fill=(52, 211, 153), font=font_md)
+    draw.rounded_rectangle(
+        [80, 610, 1520, 816],
+        radius=18,
+        fill=(30, 41, 59),
+        outline=(16, 185, 129),
+        width=2,
+    )
+    draw.text(
+        (115, 646),
+        "Built Cleanly for Shopify Merchants",
+        fill=(248, 250, 252),
+        font=font_lg,
+    )
+    draw.text(
+        (115, 706),
+        "Run wholesale discounts and cart validation through Shopify Functions without modifying Liquid themes,",
+        fill=(148, 163, 184),
+        font=font_md,
+    )
+    draw.text(
+        (115, 748),
+        "duplicating SKUs, or disrupting 3PL and POS inventory sync.",
+        fill=(52, 211, 153),
+        font=font_md,
+    )
     return img
 
 
@@ -63,7 +108,7 @@ if __name__ == "__main__":
     icon.save(icon_path, format="PNG")
     print(f"Wrote {icon_path} ({icon.size[0]}x{icon.size[1]})")
 
-    shot = make_screenshot()
-    shot_path = STORE_DIR / "screenshot-1600x900.png"
-    shot.save(shot_path, format="PNG")
-    print(f"Wrote {shot_path} ({shot.size[0]}x{shot.size[1]})")
+    feat = make_feature_image()
+    feat_path = STORE_DIR / "feature-image-1600x900.png"
+    feat.save(feat_path, format="PNG")
+    print(f"Wrote {feat_path} ({feat.size[0]}x{feat.size[1]})")
