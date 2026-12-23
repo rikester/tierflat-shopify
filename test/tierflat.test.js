@@ -7,6 +7,8 @@ import path from "node:path";
 
 import { runDiscountFunction } from "../functions/wholesale-discount/src/run.js";
 import { runMoqValidation } from "../functions/moq-validation/src/run.js";
+import { cartLinesDiscountsGenerateRun } from "../extensions/tierflat-wholesale-discount/src/cart_lines_discounts_generate_run.js";
+import { cartValidationsGenerateRun } from "../extensions/tierflat-moq-validation/src/cart_validations_generate_run.js";
 import { createInvoiceRecord, renderInvoiceHtml } from "../lib/invoices.js";
 import { createServer } from "../server.js";
 
@@ -326,4 +328,46 @@ test("Shopify compliance: CSP frame-ancestors, App Bridge injection, HMAC webhoo
     await new Promise((resolve) => srv.close(resolve));
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("Deployed 2026-07 Shopify Function extensions (Discount + MOQ Validation)", () => {
+  const retailDiscount = cartLinesDiscountsGenerateRun({
+    discount: { discountClasses: ["PRODUCT"], metafield: null },
+    cart: {
+      buyerIdentity: { customer: { hasTags: [{ tag: "wholesale-silver", hasTag: false }] } },
+      lines: [{ id: "gid://shopify/CartLine/1", quantity: 10, cost: { amountPerQuantity: { amount: "30.00" } }, merchandise: { sku: "ROAST-12OZ" } }],
+    },
+  });
+  assert.equal(retailDiscount.operations.length, 0);
+
+  const wholesaleDiscount = cartLinesDiscountsGenerateRun({
+    discount: { discountClasses: ["PRODUCT"], metafield: null },
+    cart: {
+      buyerIdentity: { customer: { hasTags: [{ tag: "wholesale-gold", hasTag: true }] } },
+      lines: [{ id: "gid://shopify/CartLine/1", quantity: 12, cost: { amountPerQuantity: { amount: "30.00" } }, merchandise: { sku: "ROAST-12OZ" } }],
+    },
+  });
+  assert.equal(wholesaleDiscount.operations.length, 1);
+  assert.equal(wholesaleDiscount.operations[0].productDiscountsAdd.candidates[0].value.percentage.value, 30);
+
+  const retailMoq = cartValidationsGenerateRun({
+    validation: { metafield: null },
+    cart: {
+      buyerIdentity: { customer: null },
+      cost: { subtotalAmount: { amount: "15.00" } },
+      lines: [{ id: "gid://shopify/CartLine/1", quantity: 1, merchandise: { sku: "ROAST-12OZ" } }],
+    },
+  });
+  assert.equal(retailMoq.operations.length, 0);
+
+  const badWholesaleMoq = cartValidationsGenerateRun({
+    validation: { metafield: null },
+    cart: {
+      buyerIdentity: { customer: { hasTags: [{ tag: "wholesale-silver", hasTag: true }] } },
+      cost: { subtotalAmount: { amount: "60.00" } },
+      lines: [{ id: "gid://shopify/CartLine/1", quantity: 2, merchandise: { sku: "ROAST-12OZ" } }],
+    },
+  });
+  assert.equal(badWholesaleMoq.operations.length, 1);
+  assert.equal(badWholesaleMoq.operations[0].validationAdd.errors.length, 2);
 });

@@ -12,8 +12,10 @@
 - Regenerate store graphics: `python scripts/generate_store_assets.py`
 
 ## Workspace Layout
-- `functions/wholesale-discount/src/run.js` — Shopify Product Discount Function engine
-- `functions/moq-validation/src/run.js` — Shopify Cart MOQ & subtotal validation engine
+- `functions/wholesale-discount/src/run.js` — Simulator Product Discount engine
+- `functions/moq-validation/src/run.js` — Simulator Cart MOQ validation engine
+- `extensions/tierflat-wholesale-discount/` — Native Shopify Function (`cart.lines.discounts.generate.run`, Javy WASM)
+- `extensions/tierflat-moq-validation/` — Native Shopify Function (`cart.validations.generate.run`, Javy WASM)
 - `lib/shopify.js` — Dynamic CSP `frame-ancestors`, App Bridge CDN injector, HMAC-SHA256 webhook & OAuth query verifier, HS256 session token JWT verifier
 - `lib/invoices.js`, `lib/store.js` — Net-15/Net-30 VAT invoice math/HTML & atomic JSON store
 - `server.js`, `public/` — Node HTTP API (`/api/*`, `/webhooks`, `/auth`, `/auth/callback`, `/privacy`, `HEAD` support) & 3-tab Merchant Dashboard

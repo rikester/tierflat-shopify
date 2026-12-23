@@ -1,0 +1,36 @@
+query CartInput {
+  cart {
+    buyerIdentity {
+      customer {
+        hasTags(tags: ["wholesale-silver", "wholesale-gold", "wholesale-platinum"]) {
+          hasTag
+          tag
+        }
+      }
+    }
+    lines {
+      id
+      quantity
+      cost {
+        amountPerQuantity {
+          amount
+        }
+        subtotalAmount {
+          amount
+        }
+      }
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          sku
+        }
+      }
+    }
+  }
+  discount {
+    discountClasses
+    metafield(namespace: "$app:tierflat", key: "tiers-config") {
+      value
+    }
+  }
+}

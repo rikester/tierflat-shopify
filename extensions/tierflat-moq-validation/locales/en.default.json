@@ -1,0 +1,4 @@
+{
+  "name": "TierFlat Wholesale MOQ Validation",
+  "description": "Enforces per-SKU minimum order quantities and minimum wholesale order subtotals natively at checkout."
+}
