@@ -53,7 +53,11 @@
         </div>
 
         <div class="card" style="margin-top:16px">
-          <h2>Native Shopify Functions Architecture</h2>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+            <h2 style="margin:0">Native Shopify Functions Architecture</h2>
+            <button id="syncShopifyBtn" class="btn-primary" type="button" style="width:auto;padding:8px 14px">Sync &amp; Activate in Checkout</button>
+          </div>
+          <div id="syncStatus" class="item-meta" style="margin-bottom:10px">Functions ready: tierflat-wholesale-discount &amp; tierflat-moq-validation</div>
           <div class="row-3">
             <label>Product Discount Function
               <input type="text" readonly value="Active • Customer-Tag Priority" />

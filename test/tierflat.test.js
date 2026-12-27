@@ -371,3 +371,97 @@ test("Deployed 2026-07 Shopify Function extensions (Discount + MOQ Validation)",
   assert.equal(badWholesaleMoq.operations.length, 1);
   assert.equal(badWholesaleMoq.operations[0].validationAdd.errors.length, 2);
 });
+
+test("Shopify Token Exchange + Admin GraphQL checkout function activation (/api/shopify/sync)", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tierflat-sync-"));
+  const dataFile = path.join(tmpDir, "store.json");
+  const apiKey = "client_key_sync";
+  const apiSecret = "shpss_secret_sync";
+  const calls = [];
+
+  const mockFetch = async (url, init) => {
+    const body = init?.body ? JSON.parse(init.body) : {};
+    calls.push({ url, body });
+    if (String(url).endsWith("/admin/oauth/access_token")) {
+      return { ok: true, json: async () => ({ access_token: "shpat_exchanged_123", scope: "write_discounts" }) };
+    }
+    if (String(body.query || "").includes("shopifyFunctions")) {
+      return {
+        ok: true,
+        json: async () => ({
+          data: {
+            shopifyFunctions: {
+              nodes: [
+                { id: "fn-disc-1", title: "TierFlat Wholesale Pricing", apiType: "discounts" },
+                { id: "fn-moq-1", title: "TierFlat Wholesale MOQ Validation", apiType: "cart_validations" },
+              ],
+            },
+          },
+        }),
+      };
+    }
+    if (String(body.query || "").includes("discountAutomaticAppCreate")) {
+      return {
+        ok: true,
+        json: async () => ({
+          data: {
+            discountAutomaticAppCreate: {
+              automaticAppDiscount: { discountId: "gid://shopify/DiscountAutomaticNode/77", title: "TierFlat", status: "ACTIVE" },
+              userErrors: [],
+            },
+          },
+        }),
+      };
+    }
+    if (String(body.query || "").includes("validationCreate")) {
+      return {
+        ok: true,
+        json: async () => ({
+          data: {
+            validationCreate: {
+              validation: { id: "gid://shopify/Validation/88", title: "TierFlat MOQ", enabled: true },
+              userErrors: [],
+            },
+          },
+        }),
+      };
+    }
+    return { ok: true, json: async () => ({ data: {} }) };
+  };
+
+  const srv = createServer({
+    dataFile,
+    shopifyApiKey: apiKey,
+    shopifyApiSecret: apiSecret,
+    oauthFetch: mockFetch,
+  });
+  await new Promise((resolve) => srv.listen(0, "127.0.0.1", resolve));
+  const baseUrl = `http://127.0.0.1:${srv.address().port}`;
+
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    const jwt = makeSessionJwt(
+      { aud: apiKey, dest: "https://01ft08-qt.myshopify.com", nbf: now - 10, exp: now + 300 },
+      apiSecret
+    );
+    const res = await fetch(`${baseUrl}/api/shopify/sync`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${jwt}`,
+      },
+      body: JSON.stringify({}),
+    });
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.ok, true);
+    assert.equal(data.sync.shop, "01ft08-qt.myshopify.com");
+    assert.equal(data.sync.discountId, "gid://shopify/DiscountAutomaticNode/77");
+    assert.equal(data.sync.validationId, "gid://shopify/Validation/88");
+    assert.equal(data.sync.warnings.length, 0);
+    assert.equal(calls.length, 4);
+  } finally {
+    await new Promise((resolve) => srv.close(resolve));
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

@@ -9,8 +9,10 @@ import { runDiscountFunction } from "./functions/wholesale-discount/src/run.js";
 import { createInvoiceRecord, renderInvoiceHtml } from "./lib/invoices.js";
 import {
   buildFrameAncestorsCsp,
+  exchangeSessionTokenForOfflineToken,
   injectAppBridgeHtml,
   normalizeShopDomain,
+  syncTierFlatFunctionsToShopify,
   verifyQueryHmac,
   verifySessionToken,
   verifyWebhookHmac,
@@ -158,6 +160,79 @@ export function createServer({
           authenticated: false,
           shop: shopParam || null,
         });
+      }
+
+      // Sync TierFlat tiers to live Shopify Functions (Discount + MOQ Validation) via Admin GraphQL
+      if (req.method === "POST" && pathname === "/api/shopify/sync") {
+        const authHeader = String(req.headers.authorization || "");
+        const bearerMatch = authHeader.match(/^Bearer\s+(.+)$/i);
+        const body = await readJsonBody(req);
+
+        let targetShop = normalizeShopDomain(body.shop || shopParam || "");
+        let sessionToken = "";
+
+        if (bearerMatch && shopifyApiKey && shopifyApiSecret) {
+          const check = verifySessionToken(bearerMatch[1], shopifyApiKey, shopifyApiSecret);
+          if (!check.valid) {
+            return sendJson(res, 401, { ok: false, error: `Invalid session token: ${check.reason}` });
+          }
+          if (check.shop) targetShop = check.shop;
+          sessionToken = bearerMatch[1];
+        }
+
+        if (!targetShop) {
+          return sendJson(res, 400, {
+            ok: false,
+            error: "Open TierFlat inside Shopify Admin to sync live checkout functions.",
+          });
+        }
+
+        const state = ensureShopifyState(store.read());
+        const shopRec = state.shops[targetShop] || { shop: targetShop, installed: true };
+        let accessToken = shopRec.accessToken || "";
+
+        if (!accessToken && sessionToken && shopifyApiKey && shopifyApiSecret) {
+          const exchanged = await exchangeSessionTokenForOfflineToken({
+            shop: targetShop,
+            sessionToken,
+            apiKey: shopifyApiKey,
+            apiSecret: shopifyApiSecret,
+            fetchImpl: oauthFetch,
+          });
+          accessToken = exchanged.accessToken;
+          shopRec.accessToken = accessToken;
+          shopRec.scope = exchanged.scope || shopifyScopes;
+        }
+
+        if (!accessToken) {
+          return sendJson(res, 401, {
+            ok: false,
+            error: "No Shopify Admin token available yet. Re-open TierFlat from Shopify Admin to authenticate.",
+          });
+        }
+
+        const syncResult = await syncTierFlatFunctionsToShopify({
+          shop: targetShop,
+          accessToken,
+          tiers: state.tiers,
+          existingIds: {
+            discountId: shopRec.discountId || null,
+            validationId: shopRec.validationId || null,
+          },
+          fetchImpl: oauthFetch,
+        });
+
+        state.shops[targetShop] = {
+          ...shopRec,
+          shop: targetShop,
+          installed: true,
+          discountId: syncResult.discountId,
+          validationId: syncResult.validationId,
+          lastSyncedAt: syncResult.syncedAt,
+        };
+        store.write(state);
+
+        return sendJson(res, 200, { ok: true, sync: syncResult });
       }
 
       // Mandatory Shopify Compliance & Lifecycle Webhooks (HMAC-SHA256 verified against raw body)

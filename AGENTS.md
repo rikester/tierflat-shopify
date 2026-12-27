@@ -16,9 +16,9 @@
 - `functions/moq-validation/src/run.js` — Simulator Cart MOQ validation engine
 - `extensions/tierflat-wholesale-discount/` — Native Shopify Function (`cart.lines.discounts.generate.run`, Javy WASM)
 - `extensions/tierflat-moq-validation/` — Native Shopify Function (`cart.validations.generate.run`, Javy WASM)
-- `lib/shopify.js` — Dynamic CSP `frame-ancestors`, App Bridge CDN injector, HMAC-SHA256 webhook & OAuth query verifier, HS256 session token JWT verifier
+- `lib/shopify.js` — Dynamic CSP `frame-ancestors`, App Bridge CDN injector, HMAC-SHA256 webhook & OAuth query verifier, HS256 session token JWT verifier, Shopify Token Exchange, and Admin GraphQL Checkout Function activation (`discountAutomaticAppCreate` + `validationCreate` + `$app:tierflat` metafield sync)
 - `lib/invoices.js`, `lib/store.js` — Net-15/Net-30 VAT invoice math/HTML & atomic JSON store
-- `server.js`, `public/` — Node HTTP API (`/api/*`, `/webhooks`, `/auth`, `/auth/callback`, `/privacy`, `HEAD` support) & 3-tab Merchant Dashboard
+- `server.js`, `public/` — Node HTTP API (`/api/*`, `/api/shopify/sync`, `/webhooks`, `/auth`, `/auth/callback`, `/privacy`, `HEAD` support) & 3-tab Merchant Dashboard
 - `test/tierflat.test.js` — Unit + live HTTP + Shopify compliance integration tests
 - `store/SHOPIFY_LISTING.md`, `store/app-icon-1200x1200.png`, `store/feature-image-1600x900.png`, `store/ui-{1..3}-*-1600x900.png`
 - `DEPLOY.md`, `shopify.app.toml`, `render.yaml`

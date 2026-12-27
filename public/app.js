@@ -173,6 +173,7 @@ $("invoiceForm").addEventListener("submit", async (e) => {
 });
 
 const params = new URLSearchParams(window.location.search);
+const shopParam = params.get("shop") || "";
 const initialTab = params.get("tab");
 if (initialTab && $(`tab-${initialTab}`)) {
   document.querySelectorAll(".tab").forEach((b) => {
@@ -180,6 +181,29 @@ if (initialTab && $(`tab-${initialTab}`)) {
   });
   document.querySelectorAll(".panel").forEach((p) => {
     p.classList.toggle("active", p.id === `tab-${initialTab}`);
+  });
+}
+
+if ($("syncShopifyBtn")) {
+  $("syncShopifyBtn").addEventListener("click", async () => {
+    const statusEl = $("syncStatus");
+    statusEl.textContent = "Syncing wholesale tiers to native Shopify Functions...";
+    try {
+      const res = await apiFetch("/api/shopify/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shop: shopParam }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        statusEl.textContent = data.error || "Sync unavailable outside Shopify Admin.";
+        return;
+      }
+      const warn = data.sync?.warnings?.length ? ` (${data.sync.warnings.join("; ")})` : "";
+      statusEl.textContent = `Synced to ${data.sync.shop} • Discount: ${data.sync.discountId || "pending"} • MOQ: ${data.sync.validationId || "pending"}${warn}`;
+    } catch (err) {
+      statusEl.textContent = `Sync failed: ${err.message}`;
+    }
   });
 }
 
