@@ -1,6 +1,6 @@
 # Shopify App configuration for TierFlat B2B Wholesale
 name = "TierFlat B2B Wholesale"
-client_id = "f8dc2194412a60bd80e1565814cf5273"
+client_id = "e2a22caa8f7095c31e81d541c6f626a7"
 application_url = "https://tierflat-shopify.onrender.com"
 embedded = true
 
