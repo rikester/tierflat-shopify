@@ -430,6 +430,57 @@ export function createServer({
 </html>`);
       }
 
+      // Terms of Service
+      if (isReadMethod && pathname === "/terms") {
+        res.writeHead(200, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Security-Policy": buildFrameAncestorsCsp(shopParam),
+        });
+        if (req.method === "HEAD") return res.end();
+        return res.end(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TierFlat — Terms of Service</title>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:48px auto;padding:0 20px;line-height:1.6;color:#0f172a}h1{margin-bottom:4px}.muted{color:#64748b;font-size:14px}</style>
+</head>
+<body>
+  <h1>TierFlat — Terms of Service</h1>
+  <p class="muted">Effective Date: December 30, 2026</p>
+  <p>TierFlat provides native Shopify Functions B2B wholesale pricing tiers, minimum order quantity (MOQ) validation, and Net-15/Net-30 invoicing for Shopify merchants.</p>
+  <h2>Billing &amp; Usage</h2>
+  <ul>
+    <li><strong>Subscription:</strong> Paid plans are billed monthly via Shopify App Billing after any applicable free trial.</li>
+    <li><strong>Merchant Responsibility:</strong> Merchants are responsible for reviewing configured discount tiers, customer tags, and MOQ thresholds before publishing to a live storefront.</li>
+    <li><strong>Termination:</strong> Merchants may uninstall TierFlat at any time from Shopify Admin to stop future billing.</li>
+  </ul>
+  <h2>Contact</h2>
+  <p>Support inquiries: <a href="mailto:tshirtden.shop@gmail.com">tshirtden.shop@gmail.com</a></p>
+</body>
+</html>`);
+      }
+
+      if (isReadMethod && pathname === "/robots.txt") {
+        const origin = getPublicOrigin(req);
+        res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+        if (req.method === "HEAD") return res.end();
+        return res.end(`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
+      }
+
+      if (isReadMethod && pathname === "/sitemap.xml") {
+        const origin = getPublicOrigin(req);
+        res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8" });
+        if (req.method === "HEAD") return res.end();
+        return res.end(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${origin}/</loc></url>
+  <url><loc>${origin}/privacy</loc></url>
+  <url><loc>${origin}/terms</loc></url>
+</urlset>
+`);
+      }
+
       // Tiers CRUD
       if (req.method === "GET" && pathname === "/api/tiers") {
         return sendJson(res, 200, { tiers: store.read().tiers });

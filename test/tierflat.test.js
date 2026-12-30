@@ -204,6 +204,21 @@ test("HTTP server endpoints (/api/health, /api/tiers, /api/simulate, /api/invoic
     assert.equal(privRes.status, 200);
     const privHtml = await privRes.text();
     assert.match(privHtml, /Privacy Policy/);
+
+    const termsRes = await fetch(`${baseUrl}/terms`);
+    assert.equal(termsRes.status, 200);
+    const termsHtml = await termsRes.text();
+    assert.match(termsHtml, /Terms of Service/);
+
+    const robotsRes = await fetch(`${baseUrl}/robots.txt`);
+    assert.equal(robotsRes.status, 200);
+    const robotsTxt = await robotsRes.text();
+    assert.match(robotsTxt, /Sitemap: .*\/sitemap\.xml/);
+
+    const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
+    assert.equal(sitemapRes.status, 200);
+    const sitemapXml = await sitemapRes.text();
+    assert.match(sitemapXml, /<loc>.*\/terms<\/loc>/);
   } finally {
     await new Promise((resolve) => srv.close(resolve));
     fs.rmSync(tmpDir, { recursive: true, force: true });
