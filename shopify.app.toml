@@ -1,7 +1,7 @@
 # Shopify App configuration for TierFlat B2B Wholesale
 name = "TierFlat B2B Wholesale"
 client_id = "e2a22caa8f7095c31e81d541c6f626a7"
-application_url = "https://tierflat-shopify.onrender.com"
+application_url = "https://tierflat-b2b.onrender.com"
 embedded = true
 
 [build]
@@ -12,8 +12,7 @@ use_legacy_install_flow = false
 
 [auth]
 redirect_urls = [
-  "https://tierflat-shopify.onrender.com/auth/callback",
-  "https://tierflat-shopify.onrender.com/auth/shopify/callback"
+  "https://tierflat-b2b.onrender.com/auth/callback"
 ]
 
 [webhooks]
